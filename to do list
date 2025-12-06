@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List with Done Sound</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-top: 40px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px 30px 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .sound-notice {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .input-area {
+            padding: 25px 30px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 12px;
+        }
+        
+        #taskInput {
+            flex: 1;
+            padding: 15px 18px;
+            border: 2px solid #e1e5eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        #taskInput:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+        
+        #addBtn {
+            background-color: #6a11cb;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #addBtn:hover {
+            background-color: #5a0db5;
+            transform: translateY(-2px);
+        }
+        
+        .tasks-container {
+            padding: 10px 30px 30px;
+            min-height: 300px;
+        }
+        
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tasks-header h2 {
+            font-size: 1.4rem;
+            color: #444;
+        }
+        
+        #taskCount {
+            background-color: #eef2ff;
+            color: #6a11cb;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #d1d5db;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        #taskList {
+            list-style-type: none;
+        }
+        
+        .task-item {
+            background-color: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-color: #d0d7ff;
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #c5c5c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        
+        .task-checkbox i {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .task-checkbox.checked {
+            background-color: #6a11cb;
+            border-color: #6a11cb;
+        }
+        
+        .task-checkbox.checked i {
+            color: white;
+            font-size: 0.9rem;
+            opacity: 1;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 1.05rem;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .delete-btn {
+            background-color: #fee;
+            color: #f44336;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .delete-btn:hover {
+            background-color: #f44336;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .sound-control {
+            padding: 0 30px 25px;
+            text-align: center;
+        }
+        
+        #soundToggle {
+            background-color: #f0f4ff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #444;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        #soundToggle:hover {
+            background-color: #e1e8ff;
+        }
+        
+        #soundToggle.sound-off {
+            color: #888;
+        }
+        
+        #soundToggle.sound-off i {
+            color: #f44336;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin-top: 20px;
+            }
+            
+            header {
+                padding: 25px 20px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-area {
+                padding: 20px;
+                flex-direction: column;
+            }
+            
+            #addBtn {
+                padding: 15px;
+                justify-content: center;
+            }
+            
+            .tasks-container {
+                padding: 10px 20px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>My To-Do List</h1>
+            <p class="subtitle">Get things done with a satisfying sound</p>
+            <div class="sound-notice">
+                <i class="fas fa-music"></i> Tasks play a "ding" when completed
+            </div>
+        </header>
+        
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <button id="addBtn">
+                <i class="fas fa-plus"></i> Add Task
+            </button>
+        </div>
+        
+        <div class="tasks-container">
+            <div class="tasks-header">
+                <h2>Your Tasks</h2>
+                <div id="taskCount">0 tasks</div>
+            </div>
+            
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <p>No tasks yet. Add your first task above!</p>
+            </div>
+            
+            <ul id="taskList"></ul>
+        </div>
+        
+        <div class="sound-control">
+            <button id="soundToggle">
+                <i class="fas fa-volume-up"></i> Sound On
+            </button>
+        </div>
+        
+        <footer>
+            <p>Click a task to mark it as done. Click the X to delete it.</p>
+        </footer>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+        const taskCount = document.getElementById('taskCount');
+        const soundToggle = document.getElementById('soundToggle');
+        
+        let tasks = [];
+        let soundEnabled = true;
+
+       
+        function playDing() {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.value = 880; 
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.2);
+            } catch (e) {
+                
+                console.error('Audio error:', e);
+            }
+        }
+        
+        function createTaskElement(task) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            li.dataset.id = task.id;
+            
+            const checkbox = document.createElement('div');
+            checkbox.className = 'task-checkbox' + (task.completed ? ' checked' : '');
+            checkbox.innerHTML = '<i class="fas fa-check"></i>';
+            
+            const text = document.createElement('div');
+            text.className = 'task-text' + (task.completed ? ' completed' : '');
+            text.textContent = task.text;
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+            
+            li.appendChild(checkbox);
+            li.appendChild(text);
+            li.appendChild(deleteBtn);
+            
+          
+            li.addEventListener('click', function(e) {
+                if (!e.target.closest('.delete-btn')) {
+                    toggleTaskCompletion(task.id);
+                }
+            });
+            
+            
+            deleteBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                deleteTask(task.id);
+            });
+            
+            return li;
+        }
+        
+        function renderTasks() {
+            taskList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                
+                tasks.forEach(task => {
+                    const taskElement = createTaskElement(task);
+                    taskList.appendChild(taskElement);
+                });
+            }
+            
+            updateTaskCount();
+            saveTasks();
+        }
+        
+        function addTask() {
+            const text = taskInput.value.trim();
+            
+            if (text === '') {
+                alert('Please enter a task');
+                return;
+            }
+            
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+            
+            tasks.push(newTask);
+            renderTasks();
+            taskInput.value = '';
+            taskInput.focus();
+        }
+        
+        function toggleTaskCompletion(id) {
+            const taskIndex = tasks.findIndex(task => task.id === id);
+            
+            if (taskIndex !== -1) {
+                const wasCompleted = tasks[taskIndex].completed;
+                tasks[taskIndex].completed = !tasks[taskIndex].completed;
+                
+              
+                if (!wasCompleted && tasks[taskIndex].completed) {
+                    playDing();
+                }
+                
+                renderTasks();
+            }
+        }
+        
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            renderTasks();
+        }
+        
+        function updateTaskCount() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            
+            if (totalTasks === 0) {
+                taskCount.textContent = '0 tasks';
+            } else if (completedTasks === totalTasks) {
+                taskCount.textContent = `All ${totalTasks} tasks done!`;
+            } else {
+                taskCount.textContent = `${completedTasks} of ${totalTasks} done`;
+            }
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            
+            if (soundEnabled) {
+                soundToggle.innerHTML = '<i class="fas fa-volume-up"></i> Sound On';
+                soundToggle.classList.remove('sound-off');
+            } else {
+                soundToggle.innerHTML = '<i class="fas fa-volume-mute"></i> Sound Off';
+                soundToggle.classList.add('sound-off');
+            }
+            
+            saveTasks();
+        }
+        
+        function saveTasks() {
+            localStorage.setItem('todoTasks', JSON.stringify(tasks));
+            localStorage.setItem('todoSoundEnabled', soundEnabled);
+        }
+        
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('todoTasks');
+            const savedSoundSetting = localStorage.getItem('todoSoundEnabled');
+            
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+            
+            if (savedSoundSetting !== null) {
+                soundEnabled = savedSoundSetting === 'true';
+            }
+            
+            renderTasks();
+            
+            if (!soundEnabled) {
+                soundToggle.innerHTML = '<i class="fas fa-volume-mute"></i> Sound Off';
+                soundToggle.classList.add('sound-off');
+            }
+        }
+        
+       
+        addBtn.addEventListener('click', addTask);
+        
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+        
+        soundToggle.addEventListener('click', toggleSound);
+        
+        loadTasks();
+    </script>
+</body>
+</html>
